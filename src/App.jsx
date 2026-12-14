@@ -1,31 +1,27 @@
-import React, { useState } from 'react';
-import { WagmiConfig, createClient, configureChains } from 'wagmi';
-import { publicProvider } from 'wagmi/providers/public';
-import { polygonMumbai } from 'wagmi/chains';
-import {
-  ConnectButton,
-  getDefaultWallets,
-  RainbowKitProvider
-} from '@rainbow-me/rainbowkit';
-import { ethers } from 'ethers';
-import '@rainbow-me/rainbowkit/styles.css';
+import { useState } from 'react'
+import { getAddress, isAddress, ZeroAddress } from 'ethers'
 
-/*  <<<  insert your real addresses here  >>>  */
-const routerAddress   = '0xYOUR_ROUTER_CONTRACT';
-const recoveryAddress = '0xYOUR_RECOVERY_CONTRACT';
+export default function App() {
+  const [address, setAddress] = useState('')
+  const value = address.trim()
+  const valid = /^0x[0-9a-fA-F]{40}$/.test(value) && isAddress(value)
+  const normalized = valid ? getAddress(value) : null
 
-const abiRouter = [
-  'function setFallbackAddress(address _fallbackAddress)',
-  'function safeTransfer(address token, address to, uint256 amount)'
-];
-
-const abiRecovery = [
-  'function recoverTokens(address token)'
-];
-
-const { chains, provider } = configureChains(
-  [polygonMumbai],
-  [publicProvider()]
-);
-const { connectors } = getDefaultWallets({ appName: 'ReclaimX', chains });
-const wagmiClient = createClient({ autoConnect: true, connectors, provider });
+  return (
+    <main>
+      <strong>RECLAIM X</strong>
+      <h1>Review an address</h1>
+      <p>Check the format of a public Ethereum or Polygon address on this device.</p>
+      <label htmlFor="address">Public wallet address</label>
+      <input id="address" placeholder="0x…" value={address} autoComplete="off"
+        spellCheck={false} onChange={event => setAddress(event.target.value)} />
+      <output htmlFor="address" aria-live="polite">
+        {!value ? 'Enter a public address only.' : !valid ? 'Check the length, characters and capitalization.'
+          : normalized === ZeroAddress ? 'Zero address. Do not use as a recovery destination.'
+          : 'Checksummed address • ' + normalized}
+      </output>
+      <button type="button" onClick={() => setAddress('')}>Clear</button>
+      <p>Format checks cannot confirm ownership or recover funds. Recovery contracts are disconnected. Never enter a seed phrase or private key.</p>
+    </main>
+  )
+}
